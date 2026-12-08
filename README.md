@@ -40,7 +40,7 @@ curl --version
 
 ```text
 .
-├── servidor.js
+├── server.js
 └── README.md
 ```
 
@@ -55,7 +55,7 @@ curl --version
 Start the server in one terminal:
 
 ```bash
-node servidor.js
+node server.js
 ```
 
 Expected output:
@@ -152,7 +152,7 @@ curl --version
 
 ```text
 .
-├── servidor.js
+├── server.js
 └── README.md
 ```
 
@@ -167,7 +167,7 @@ curl --version
 Inicie o servidor em um terminal:
 
 ```bash
-node servidor.js
+node server.js
 ```
 
 Saída esperada:
