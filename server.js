@@ -11,7 +11,7 @@ function parseCookies(header = '') {
     const pair = part.trim().split('=');
 
     if (pair.length === 2)
-      cookies[pair[0] = pair[1]];
+      cookies[pair[0]] = pair[1];
   }
 
   return cookies;
@@ -26,8 +26,8 @@ const server = http.createServer((req, res) => {
     res.end(`Global request count (all clients): ${totalRequests}\n`);
   } else if (req.url === '/session-counter') {
     const { sid } = parseCookies(req.headers.cookie);
-    
-    let session = sid && session.get(sid);
+
+    let session = sid && sessions.get(sid);
     const status = session ? 'recognized' : 'created';
 
     if (!session) {
