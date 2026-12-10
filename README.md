@@ -53,46 +53,32 @@ curl --version
  
 ### Running
  
-Start the server in one terminal:
- 
-```bash
-node server.js
-```
- 
-Expected output:
- 
-```text
-Server listening on http://localhost:3000
-```
- 
-In a second terminal, run all tests with the script:
+Run the script from the repository folder:
  
 ```bash
 bash run-tests.sh
 ```
  
-The script runs tests A to E in order and saves each output to `logs/`:
+The script starts `server.js`, runs tests A to E, prints a summary and stops the server. Each output is saved to `logs/`:
  
 | File | Content |
 | :--- | :--- |
 | `logs/environment.txt` | Node.js, curl and operating system versions. |
+| `logs/server.txt` | Server output. |
 | `logs/test-a.txt` ... `logs/test-e.txt` | Full `curl` output of each test. |
  
-To check the main result (test C):
+Expected summary:
  
-```bash
-grep -E "Cookie|Session" logs/test-c.txt
+```text
+[OK] Test C: session recognized through the cookie.
+[OK] Test E: connection reused, no session recognized.
 ```
  
-The same `sid` must appear in `Set-Cookie` and `Cookie`, and the second response must be `Session recognized`.
- 
-Stop the server with `Ctrl+C`.
- 
-> **Windows:** the script requires a Bash shell (Git Bash or WSL).
+Port 3000 must be free. On Windows, the script requires a Bash shell (Git Bash or WSL).
  
 ### Tests
  
-The script runs the following tests. They can also be run manually, one command at a time. On Windows PowerShell, use `curl.exe` instead of `curl`.
+The script runs the following tests. To run them manually, start the server in one terminal (`node server.js`) and run the commands in another. On Windows PowerShell, use `curl.exe` instead of `curl`. Stop the server with `Ctrl+C`.
  
 **A. Stateless route**
  
@@ -191,46 +177,32 @@ curl --version
  
 ### Execução
  
-Inicie o servidor em um terminal:
- 
-```bash
-node server.js
-```
- 
-Saída esperada:
- 
-```text
-Server listening on http://localhost:3000
-```
- 
-Em um segundo terminal, execute todos os testes com o script:
+Execute o script a partir da pasta do repositório:
  
 ```bash
 bash run-tests.sh
 ```
  
-O script executa os testes A a E em ordem e salva cada saída em `logs/`:
+O script inicia o `server.js`, executa os testes A a E, exibe um resumo e encerra o servidor. Cada saída é salva em `logs/`:
  
 | Arquivo | Conteúdo |
 | :--- | :--- |
 | `logs/environment.txt` | Versões do Node.js, do curl e do sistema operacional. |
+| `logs/server.txt` | Saída do servidor. |
 | `logs/test-a.txt` ... `logs/test-e.txt` | Saída completa do `curl` em cada teste. |
  
-Para conferir o resultado principal (teste C):
+Resumo esperado:
  
-```bash
-grep -E "Cookie|Session" logs/test-c.txt
+```text
+[OK] Test C: session recognized through the cookie.
+[OK] Test E: connection reused, no session recognized.
 ```
  
-O mesmo `sid` deve aparecer em `Set-Cookie` e em `Cookie`, e a segunda resposta deve ser `Session recognized`.
- 
-Encerre o servidor com `Ctrl+C`.
- 
-> **Windows:** o script exige um terminal Bash (Git Bash ou WSL).
+A porta 3000 precisa estar livre. No Windows, o script exige um terminal Bash (Git Bash ou WSL).
  
 ### Testes
  
-O script executa os testes abaixo. Eles também podem ser executados manualmente, um comando por vez. No PowerShell do Windows, use `curl.exe` em vez de `curl`.
+O script executa os testes abaixo. Para executá-los manualmente, inicie o servidor em um terminal (`node server.js`) e rode os comandos em outro. No PowerShell do Windows, use `curl.exe` em vez de `curl`. Encerre o servidor com `Ctrl+C`.
  
 **A. Rota sem estado**
  
