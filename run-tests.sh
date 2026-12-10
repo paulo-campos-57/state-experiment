@@ -1,30 +1,77 @@
 #!/usr/bin/env bash
 
-URL="http://localhost:3000"
-mkdir -p logs
-rm -f cookies.txt
+PORT=3000
+URL="http://localhost:$PORT"
+DIR="$(cd "$(dirname "$0")" && pwd)"
+LOGS="$DIR/logs"
+COOKIES="$DIR/cookies.txt"
 
-{ node -v; curl --version | head -1; uname -sr; } > logs/environment.txt
+for cmd in node curl; do
+  if ! command -v "$cmd" > /dev/null; then
+    echo "[ERROR] '$cmd' is not installed." >&2
+    exit 1
+  fi
+done
 
-echo "== Test A: stateless" | tee logs/test-a.txt
-curl -sv "$URL/stateless" 2>&1 | tee -a logs/test-a.txt
-curl -sv "$URL/stateless" 2>&1 | tee -a logs/test-a.txt
+if [ ! -f "$DIR/server.js" ]; then
+  echo "[ERROR] server.js not found in $DIR." >&2
+  exit 1
+fi
 
-echo "== Test B: global counter" | tee logs/test-b.txt
-curl -s "$URL/counter" | tee -a logs/test-b.txt
-curl -s "$URL/counter" | tee -a logs/test-b.txt
+if curl -s -o /dev/null "$URL"; then
+  echo "[ERROR] Port $PORT is already in use. Stop the process using it and try again." >&2
+  exit 1
+fi
 
-echo "== Test C: session with cookie storage" | tee logs/test-c.txt
-curl -sv -c cookies.txt -b cookies.txt "$URL/session-counter" 2>&1 | tee -a logs/test-c.txt
-curl -sv -c cookies.txt -b cookies.txt "$URL/session-counter" 2>&1 | tee -a logs/test-c.txt
+mkdir -p "$LOGS"
+rm -f "$COOKIES"
 
-echo "== Test D: session without cookie storage" | tee logs/test-d.txt
-curl -sv "$URL/session-counter" 2>&1 | tee -a logs/test-d.txt
-curl -sv "$URL/session-counter" 2>&1 | tee -a logs/test-d.txt
+node "$DIR/server.js" > "$LOGS/server.txt" 2>&1 &
+SERVER_PID=$!
+trap 'kill "$SERVER_PID" 2> /dev/null; rm -f "$COOKIES"' EXIT
 
-echo "== Test E: same connection, no cookie" | tee logs/test-e.txt
-curl -sv "$URL/session-counter" "$URL/session-counter" 2>&1 | tee -a logs/test-e.txt
+for _ in $(seq 1 50); do
+  curl -s -o /dev/null "$URL" && break
+  if ! kill -0 "$SERVER_PID" 2> /dev/null; then
+    echo "[ERROR] The server stopped during startup. See logs/server.txt." >&2
+    exit 1
+  fi
+  sleep 0.1
+done
 
-rm -f cookies.txt
+echo "Server started (PID $SERVER_PID)."
+{ node -v; curl --version | head -1; uname -sr; } > "$LOGS/environment.txt"
+
+echo "== Test A: stateless" | tee "$LOGS/test-a.txt"
+curl -sv "$URL/stateless" 2>&1 | tee -a "$LOGS/test-a.txt"
+curl -sv "$URL/stateless" 2>&1 | tee -a "$LOGS/test-a.txt"
+
+echo "== Test B: global counter" | tee "$LOGS/test-b.txt"
+curl -s "$URL/counter" | tee -a "$LOGS/test-b.txt"
+curl -s "$URL/counter" | tee -a "$LOGS/test-b.txt"
+
+echo "== Test C: session with cookie storage" | tee "$LOGS/test-c.txt"
+curl -sv -c "$COOKIES" -b "$COOKIES" "$URL/session-counter" 2>&1 | tee -a "$LOGS/test-c.txt"
+curl -sv -c "$COOKIES" -b "$COOKIES" "$URL/session-counter" 2>&1 | tee -a "$LOGS/test-c.txt"
+
+echo "== Test D: session without cookie storage" | tee "$LOGS/test-d.txt"
+curl -sv "$URL/session-counter" 2>&1 | tee -a "$LOGS/test-d.txt"
+curl -sv "$URL/session-counter" 2>&1 | tee -a "$LOGS/test-d.txt"
+
+echo "== Test E: same connection, no cookie" | tee "$LOGS/test-e.txt"
+curl -sv "$URL/session-counter" "$URL/session-counter" 2>&1 | tee -a "$LOGS/test-e.txt"
+
 echo
-echo "Logs saved in ./logs"
+echo "== Summary"
+if grep -q "Session recognized" "$LOGS/test-c.txt"; then
+  echo "[OK] Test C: session recognized through the cookie."
+else
+  echo "[FAIL] Test C: session was not recognized." >&2
+fi
+if grep -q "Re-using existing connection" "$LOGS/test-e.txt" \
+   && ! grep -q "Session recognized" "$LOGS/test-e.txt"; then
+  echo "[OK] Test E: connection reused, no session recognized."
+else
+  echo "[FAIL] Test E: unexpected result." >&2
+fi
+echo "Logs saved in $LOGS. Server stopped."
