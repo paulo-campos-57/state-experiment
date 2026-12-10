@@ -24,6 +24,19 @@ The experiment supports Section 3.4, *The problem for authentication*. It shows 
 - a client is only recognized when the application issues an identifier (a cookie) and the client sends it back;
 - reusing the same TCP connection does not create identity at the application level.
  
+### Quick Start
+ 
+Only the script is needed to run the experiment. It starts the server, runs all tests and stops the server at the end.
+ 
+```bash
+git clone https://github.com/paulo-campos-57/state-experiment.git
+cd state-experiment
+chmod +x run-tests.sh
+./run-tests.sh
+```
+ 
+Without changing permissions, use `bash run-tests.sh`. Results are saved in `logs/`.
+ 
 ### Requirements
  
 - Node.js 18 or later (no external dependencies)
@@ -147,6 +160,19 @@ O experimento apoia a seção 3.4, *O problema para a autenticação*, e mostra 
 - guardar estado no servidor não basta para identificar um cliente;
 - o cliente só é reconhecido quando a aplicação emite um identificador (um *cookie*) e o cliente o devolve;
 - reaproveitar a mesma conexão TCP não gera identidade na camada de aplicação.
+ 
+### Início Rápido
+ 
+Apenas o script é necessário para executar o experimento. Ele inicia o servidor, executa todos os testes e encerra o servidor ao final.
+ 
+```bash
+git clone https://github.com/paulo-campos-57/state-experiment.git
+cd state-experiment
+chmod +x run-tests.sh
+./run-tests.sh
+```
+ 
+Sem alterar as permissões, use `bash run-tests.sh`. Os resultados ficam em `logs/`.
  
 ### Requisitos
  
